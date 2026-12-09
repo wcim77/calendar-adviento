@@ -6,7 +6,8 @@ export default defineConfig({
   adapter: vercel(),
   env: {
     schema: {
-      WEB3FORMS_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Pública a propósito: Web3Forms solo acepta envíos desde el navegador.
+      WEB3FORMS_KEY: envField.string({ context: 'client', access: 'public', optional: true }),
     },
   },
   vite: {

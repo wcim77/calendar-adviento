@@ -618,6 +618,8 @@ import '../styles/global.css';
     </style>
 
     <script>
+      import { WEB3FORMS_KEY } from 'astro:env/client';
+
       const SECRET_PASSWORD = '08/08/2026';
       const STORAGE_KEYS = {
         AUTH: 'advent_floral_auth_2026',
@@ -1106,14 +1108,22 @@ import '../styles/global.css';
       let activePageDay = null;
       let toastTimer = null;
 
+      // Web3Forms (plan gratis) solo acepta envíos desde el navegador, no desde el servidor.
       async function notifyByEmail(title, message) {
+        if (!WEB3FORMS_KEY) return false;
         try {
-          const apiRes = await fetch('/api/canjear', {
+          const apiRes = await fetch('https://api.web3forms.com/submit', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title, message }),
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              access_key: WEB3FORMS_KEY,
+              subject: `🌹 ${title}`,
+              from_name: '24 Días Contigo',
+              message,
+            }),
           });
-          return apiRes.ok;
+          const data = await apiRes.json();
+          return Boolean(data.success);
         } catch (err) {
           return false;
         }

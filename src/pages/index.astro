@@ -1,0 +1,1521 @@
+---
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>24 Días Contigo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body
+    class="min-h-screen relative overflow-x-hidden text-[#fff8f6] selection:bg-rose-400 selection:text-white"
+    style="background: radial-gradient(circle at 50% 0%, #881337 0%, #4c0519 48%, #26030d 100%); font-family: system-ui, -apple-system, sans-serif;"
+  >
+    <!-- Pétalos y destellos dorados flotantes GPU -->
+    <div id="petals-layer" class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true"></div>
+
+    <!-- PANTALLA DE CONTRASEÑA -->
+    <main
+      id="auth-screen"
+      class="relative z-10 min-h-screen flex items-center justify-center px-4 py-10"
+    >
+      <div
+        id="auth-card"
+        class="w-full max-w-md rounded-3xl bg-[#fffaf5] text-[#4a0e1c] p-7 sm:p-9 shadow-2xl border-2 border-amber-300/80 text-center modal-spring"
+      >
+        <div class="bouquet-slot flex justify-center"></div>
+
+        <span class="inline-block mt-2 px-3 py-1 rounded-full text-xs font-semibold tracking-wider uppercase bg-rose-100 text-rose-800 border border-rose-200">
+          Jardín Privado • 24 Días
+        </span>
+
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-[#881337] mt-3">
+          24 Días Contigo
+        </h1>
+
+        <p class="text-sm text-[#7f1d1d]/80 mt-2 leading-relaxed">
+          Un calendario lleno de flores, cartas y sorpresas hechas especialmente para ti.
+          Ingresa nuestra fecha especial para abrirlo.
+        </p>
+
+        <form id="unlock-form" class="mt-6 space-y-4">
+          <div class="relative">
+            <svg
+              class="w-4 h-4 text-rose-500 absolute left-3.5 top-1/2 -translate-y-1/2"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z" />
+              <circle cx="16.5" cy="7.5" r=".5" fill="currentColor" />
+            </svg>
+
+            <input
+              id="password-input"
+              type="password"
+              inputmode="numeric"
+              placeholder="DD/MM/AAAA"
+              maxlength="10"
+              autocomplete="off"
+              class="w-full pl-10 pr-10 py-3 rounded-xl bg-white border border-rose-200 text-center font-semibold tracking-widest text-base text-[#4a0e1c] outline-none transition focus:border-rose-500 focus:ring-2 focus:ring-rose-200"
+            />
+
+            <button
+              id="toggle-password-btn"
+              type="button"
+              class="absolute right-3 top-1/2 -translate-y-1/2 text-rose-400 hover:text-rose-700 cursor-pointer p-1"
+              aria-label="Mostrar u ocultar clave"
+            >
+              <svg
+                id="eye-icon"
+                class="w-4 h-4"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+
+          <p id="auth-error" class="hidden text-xs font-medium text-red-600">
+            Esa fecha no abre el candado, inténtalo de nuevo mi amor ❤️
+          </p>
+
+          <button
+            type="submit"
+            class="w-full py-3.5 px-5 rounded-xl font-semibold text-white bg-gradient-to-r from-[#be123c] via-[#9f1239] to-[#881337] hover:brightness-110 active:scale-[0.98] transition shadow-lg shadow-rose-900/25 flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+              <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
+            </svg>
+            Entrar a nuestro calendario
+          </button>
+        </form>
+      </div>
+    </main>
+
+    <!-- CALENDARIO PRINCIPAL -->
+    <div id="calendar-app" class="hidden relative z-10 max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-16">
+      <header class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+        <div class="bouquet-slot flex justify-center"></div>
+
+        <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rose-950/60 border border-amber-300/35 text-amber-200 text-xs font-medium mt-2">
+          <svg
+            class="w-3.5 h-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+            <line x1="16" x2="16" y1="2" y2="6" />
+            <line x1="8" x2="8" y1="2" y2="6" />
+            <line x1="3" x2="21" y1="10" y2="10" />
+          </svg>
+          <span>Diciembre • Una flor y una sorpresa cada día</span>
+        </div>
+
+        <h1 class="font-serif text-3xl sm:text-5xl font-bold text-[#fff8f6] mt-3 tracking-tight drop-shadow">
+          24 Días Contigo
+        </h1>
+
+        <p class="text-sm sm:text-base text-rose-100/85 mt-2.5 leading-relaxed">
+          Cada día de diciembre florece una nueva puerta con una carta o un vale para disfrutar juntos.
+        </p>
+
+        <!-- Barra de progreso y estadísticas -->
+        <div class="mt-5 inline-flex flex-wrap items-center justify-center gap-3 px-4 py-2 rounded-2xl bg-[#3b0413]/75 border border-rose-400/20 text-xs text-rose-100">
+          <span>
+            Disponibles hoy: <strong id="stat-available" class="text-amber-300">0 / 24</strong>
+          </span>
+          <span class="text-rose-400/40">•</span>
+          <span>
+            Abiertos: <strong id="stat-opened" class="text-rose-200">0</strong>
+          </span>
+          <span class="text-rose-400/40">•</span>
+          <span>
+            Vales canjeados: <strong id="stat-redeemed" class="text-emerald-300">0</strong>
+          </span>
+        </div>
+      </header>
+
+      <!-- Grilla de 24 días con perspectiva 3D -->
+      <main>
+        <div
+          id="advent-grid"
+          class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3 sm:gap-4"
+          style="perspective: 1100px;"
+        ></div>
+      </main>
+
+      <!-- APARTADO DE PISTAS -->
+      <section
+        id="hints-section"
+        class="scroll-reveal mt-12 sm:mt-16 rounded-3xl bg-[#380412]/80 border border-amber-300/30 p-6 sm:p-8 shadow-xl"
+      >
+        <div class="text-center max-w-xl mx-auto mb-6">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-300/15 text-amber-200 border border-amber-300/30">
+            ✨ Adelanto secreto
+          </span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-[#fff8f6] mt-2.5">
+            Pistas de lo que te espera en estos 24 días
+          </h2>
+          <p class="text-xs sm:text-sm text-rose-200/80 mt-1.5">
+            Toca cada flor para descubrir una pista sin revelar qué día llegará cada sorpresa.
+          </p>
+        </div>
+
+        <div id="hints-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button
+            type="button"
+            data-hint-id="sabores"
+            data-hint-flower="tulip"
+            class="hint-card group p-4 sm:p-5 rounded-2xl text-left transition-all duration-300 border bg-[#54071d]/80 text-rose-50 border-rose-400/25 hover:border-amber-300/60 cursor-pointer"
+          >
+            <div class="flex items-start gap-3.5">
+              <div class="hint-flower shrink-0 transition-transform duration-300 group-hover:scale-110"></div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="hint-title font-serif text-lg font-bold text-amber-200 transition-colors">
+                    Sabores & Antojos
+                  </h3>
+                  <span class="hint-badge text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-950/70 text-rose-200 transition-colors">
+                    Ver pista
+                  </span>
+                </div>
+                <p class="hint-placeholder text-xs text-rose-200/70 mt-1">
+                  Toca para descubrir qué guarda esta flor...
+                </p>
+                <div class="hint-collapse">
+                  <p class="hint-clue text-xs sm:text-sm text-[#5c1224] mt-2 leading-relaxed">
+                    Hay desayunos sin salir de la cama, chocolate caliente, sushi en casa, helados y una cena en el lugar que tú elijas.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            data-hint-id="mimos"
+            data-hint-flower="peony"
+            class="hint-card group p-4 sm:p-5 rounded-2xl text-left transition-all duration-300 border bg-[#54071d]/80 text-rose-50 border-rose-400/25 hover:border-amber-300/60 cursor-pointer"
+          >
+            <div class="flex items-start gap-3.5">
+              <div class="hint-flower shrink-0 transition-transform duration-300 group-hover:scale-110"></div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="hint-title font-serif text-lg font-bold text-amber-200 transition-colors">
+                    Mimos & Regaloneo
+                  </h3>
+                  <span class="hint-badge text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-950/70 text-rose-200 transition-colors">
+                    Ver pista
+                  </span>
+                </div>
+                <p class="hint-placeholder text-xs text-rose-200/70 mt-1">
+                  Toca para descubrir qué guarda esta flor...
+                </p>
+                <div class="hint-collapse">
+                  <p class="hint-clue text-xs sm:text-sm text-[#5c1224] mt-2 leading-relaxed">
+                    Prepárate para relajarte: incluye masajes, noche de skincare, día de spa y un día entero donde solo tú mandas.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            data-hint-id="citas"
+            data-hint-flower="sunflower"
+            class="hint-card group p-4 sm:p-5 rounded-2xl text-left transition-all duration-300 border bg-[#54071d]/80 text-rose-50 border-rose-400/25 hover:border-amber-300/60 cursor-pointer"
+          >
+            <div class="flex items-start gap-3.5">
+              <div class="hint-flower shrink-0 transition-transform duration-300 group-hover:scale-110"></div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="hint-title font-serif text-lg font-bold text-amber-200 transition-colors">
+                    Citas & Aventuras
+                  </h3>
+                  <span class="hint-badge text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-950/70 text-rose-200 transition-colors">
+                    Ver pista
+                  </span>
+                </div>
+                <p class="hint-placeholder text-xs text-rose-200/70 mt-1">
+                  Toca para descubrir qué guarda esta flor...
+                </p>
+                <div class="hint-collapse">
+                  <p class="hint-clue text-xs sm:text-sm text-[#5c1224] mt-2 leading-relaxed">
+                    Desde tardes de picnic, playa y cine hasta una noche para ir a poncear y una escapada sorpresa al final.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            data-hint-id="arte"
+            data-hint-flower="rose"
+            class="hint-card group p-4 sm:p-5 rounded-2xl text-left transition-all duration-300 border bg-[#54071d]/80 text-rose-50 border-rose-400/25 hover:border-amber-300/60 cursor-pointer"
+          >
+            <div class="flex items-start gap-3.5">
+              <div class="hint-flower shrink-0 transition-transform duration-300 group-hover:scale-110"></div>
+              <div class="flex-1">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="hint-title font-serif text-lg font-bold text-amber-200 transition-colors">
+                    Cartas & Creatividad
+                  </h3>
+                  <span class="hint-badge text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-rose-950/70 text-rose-200 transition-colors">
+                    Ver pista
+                  </span>
+                </div>
+                <p class="hint-placeholder text-xs text-rose-200/70 mt-1">
+                  Toca para descubrir qué guarda esta flor...
+                </p>
+                <div class="hint-collapse">
+                  <p class="hint-clue text-xs sm:text-sm text-[#5c1224] mt-2 leading-relaxed">
+                    Palabras escritas desde el corazón, pinceles y colores para crear juntos, fotos nuevas y deseos para nuestro futuro.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <footer class="mt-10 text-center text-xs text-rose-200/70 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <span>Hecho con todo mi amor para ti ❤️</span>
+        <span class="hidden sm:inline">•</span>
+        <button
+          id="lock-again-btn"
+          type="button"
+          class="underline hover:text-amber-200 transition cursor-pointer"
+        >
+          Cerrar candado
+        </button>
+      </footer>
+    </div>
+
+    <!-- Aviso flotante cuando toca un día futuro -->
+    <div
+      id="locked-toast"
+      class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-full bg-[#fffaf5] text-[#881337] font-semibold text-xs sm:text-sm shadow-2xl border border-amber-300 items-center gap-2 modal-spring"
+    >
+      <svg class="w-4 h-4 text-rose-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+      </svg>
+      <span id="locked-toast-text"></span>
+    </div>
+
+    <!-- VISTA DEDICADA DEL DÍA (VIEW TRANSITION MORPHING) -->
+    <section
+      id="day-page-view"
+      class="hidden relative z-20 min-h-screen max-w-2xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex-col justify-center"
+    >
+      <div class="mb-5 flex items-center justify-between">
+        <button
+          id="back-to-grid-btn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#3b0413]/85 hover:bg-[#54071d] text-amber-100 text-xs sm:text-sm font-semibold border border-amber-300/35 shadow-lg transition cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+          <span>Volver al jardín</span>
+        </button>
+
+        <span
+          id="page-route-pill"
+          class="text-[11px] font-mono px-3 py-1 rounded-full bg-rose-950/70 text-rose-200/80 border border-rose-400/25"
+        ></span>
+      </div>
+
+      <article
+        id="day-page-box"
+        class="relative w-full rounded-3xl bg-[#fffaf5] text-[#4a0e1c] p-6 sm:p-10 shadow-2xl border-2 border-amber-300 overflow-hidden"
+      >
+        <div class="flex flex-col items-center text-center">
+          <div class="flex items-center gap-2">
+            <span
+              id="page-day-number"
+              class="font-serif text-2xl sm:text-3xl font-bold text-[#9f1239]"
+            ></span>
+            <span
+              id="page-badge"
+              class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-200"
+            ></span>
+          </div>
+
+          <div class="mt-5 relative flex items-center justify-center">
+            <div class="absolute inset-0 bg-rose-400/30 rounded-full blur-xl"></div>
+            <div id="page-flower-slot" class="relative"></div>
+            <span id="page-emoji" class="absolute -bottom-1 -right-2 text-3xl"></span>
+          </div>
+
+          <span id="page-species" class="text-xs font-medium text-rose-500 mt-2"></span>
+
+          <h2 id="page-title" class="font-serif text-2xl sm:text-4xl font-bold text-[#881337] mt-3"></h2>
+
+          <div
+            id="page-desc"
+            class="mt-5 w-full rounded-2xl p-5 sm:p-6 text-sm sm:text-base leading-relaxed whitespace-pre-line"
+          ></div>
+
+          <button
+            id="page-redeem-btn"
+            type="button"
+            class="hidden mt-6 w-full py-3.5 px-5 rounded-xl font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 shadow-md cursor-pointer"
+          ></button>
+
+          <p
+            id="notify-status-badge"
+            class="hidden mt-3 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3.5 py-1.5 rounded-full"
+          ></p>
+        </div>
+      </article>
+    </section>
+
+    <style is:global>
+      .font-serif {
+        font-family: 'Playfair Display', Georgia, Cambria, serif;
+      }
+
+      @keyframes floatPetal {
+        0% {
+          transform: translate3d(0, -10vh, 0) rotate(0deg);
+          opacity: 0;
+        }
+        15% {
+          opacity: 0.6;
+        }
+        85% {
+          opacity: 0.5;
+        }
+        100% {
+          transform: translate3d(32px, 108vh, 0) rotate(340deg);
+          opacity: 0;
+        }
+      }
+
+      @keyframes cardBloom {
+        0% {
+          opacity: 0;
+          transform: translateY(18px) scale(0.92) rotateX(-12deg);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1) rotateX(0deg);
+        }
+      }
+
+      @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20%, 60% { transform: translateX(-6px); }
+        40%, 80% { transform: translateX(6px); }
+      }
+
+      @keyframes modalSpring {
+        0% {
+          opacity: 0;
+          transform: scale(0.9) translateY(14px);
+        }
+        70% {
+          opacity: 1;
+          transform: scale(1.015) translateY(-2px);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1) translateY(0);
+        }
+      }
+
+      @keyframes flowerPop {
+        0% {
+          transform: scale(0.5) rotate(-18deg);
+          opacity: 0;
+        }
+        75% {
+          transform: scale(1.08) rotate(4deg);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(1) rotate(0deg);
+          opacity: 1;
+        }
+      }
+
+      @keyframes gentleFloat {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-4px); }
+      }
+
+      .animate-petal {
+        animation: floatPetal linear infinite;
+        will-change: transform;
+      }
+
+      .card-bloom {
+        opacity: 0;
+        animation: cardBloom 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        transform-style: preserve-3d;
+      }
+
+      .animate-shake {
+        animation: shake 0.42s ease-in-out;
+      }
+
+      .modal-spring {
+        animation: modalSpring 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      .flower-pop {
+        animation: flowerPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      }
+
+      .bouquet-float {
+        animation: gentleFloat 4s ease-in-out infinite;
+      }
+
+      .day-card {
+        --mx: 50%;
+        --my: 50%;
+        --rx: 0deg;
+        --ry: 0deg;
+        transform: perspective(700px) rotateX(var(--rx)) rotateY(var(--ry));
+        transition:
+          transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.3s ease,
+          box-shadow 0.3s ease;
+        will-change: transform;
+      }
+
+      .day-card::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        background: radial-gradient(
+          circle 130px at var(--mx) var(--my),
+          rgba(253, 224, 71, 0.28),
+          rgba(251, 113, 133, 0.12) 45%,
+          transparent 80%
+        );
+      }
+
+      .day-card.is-unlocked:hover::before {
+        opacity: 1;
+      }
+
+      @keyframes sealPulse {
+        0%, 100% {
+          box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.32), inset 0 2px 4px rgba(0, 0, 0, 0.45);
+        }
+        50% {
+          box-shadow: 0 0 0 6px rgba(251, 113, 133, 0), inset 0 2px 4px rgba(0, 0, 0, 0.45);
+        }
+      }
+
+      .wax-seal-pulse {
+        animation: sealPulse 3s ease-in-out infinite;
+      }
+
+      @keyframes moteDrift {
+        0% {
+          transform: translate3d(0, 0, 0) scale(0.7);
+          opacity: 0;
+        }
+        30% {
+          opacity: 0.85;
+        }
+        70% {
+          opacity: 0.7;
+        }
+        100% {
+          transform: translate3d(-24px, -90px, 0) scale(1.15);
+          opacity: 0;
+        }
+      }
+
+      .animate-mote {
+        animation: moteDrift ease-in-out infinite;
+        will-change: transform, opacity;
+      }
+
+      .scroll-reveal {
+        opacity: 0;
+        transform: translateY(24px);
+        transition:
+          opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .scroll-reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .hint-collapse {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .hint-collapse > p {
+        overflow: hidden;
+      }
+      .hint-card.is-open {
+        background-color: #fffaf5;
+        color: #4a0e1c;
+        border-color: #fcd34d;
+        box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
+      }
+      .hint-card.is-open .hint-title {
+        color: #881337;
+      }
+      .hint-card.is-open .hint-badge {
+        background-color: #ffe4e6;
+        color: #9f1239;
+      }
+      .hint-card.is-open .hint-placeholder {
+        display: none;
+      }
+      .hint-card.is-open .hint-collapse {
+        grid-template-rows: 1fr;
+      }
+
+      ::view-transition-group(day-surface),
+      ::view-transition-group(day-flower),
+      ::view-transition-group(day-number) {
+        animation-duration: 0.46s;
+        animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      ::view-transition-old(day-surface),
+      ::view-transition-new(day-surface) {
+        border-radius: 1.5rem;
+        overflow: clip;
+      }
+    </style>
+
+    <script>
+      const SECRET_PASSWORD = '08/08/2026';
+      const STORAGE_KEYS = {
+        AUTH: 'advent_floral_auth_2026',
+        OPENED: 'advent_floral_opened_2026',
+        REDEEMED: 'advent_floral_redeemed_2026',
+      };
+
+      const PETALS = [
+        { id: 1, left: '5%', delay: '0s', duration: '13s', size: 16, rotate: 25, blur: 0 },
+        { id: 2, left: '14%', delay: '2.8s', duration: '16s', size: 22, rotate: 110, blur: 1.5 },
+        { id: 3, left: '25%', delay: '5.5s', duration: '14s', size: 14, rotate: 60, blur: 0 },
+        { id: 4, left: '38%', delay: '1.2s', duration: '17s', size: 24, rotate: 200, blur: 2 },
+        { id: 5, left: '51%', delay: '4.1s', duration: '15s', size: 16, rotate: 45, blur: 0 },
+        { id: 6, left: '64%', delay: '1.9s', duration: '13.5s', size: 21, rotate: 145, blur: 1.5 },
+        { id: 7, left: '77%', delay: '5.1s', duration: '16.5s', size: 15, rotate: 85, blur: 0 },
+        { id: 8, left: '88%', delay: '3.4s', duration: '14.5s', size: 23, rotate: 170, blur: 2 },
+        { id: 9, left: '95%', delay: '0.7s', duration: '15.5s', size: 13, rotate: 35, blur: 0 },
+        { id: 10, left: '46%', delay: '6.2s', duration: '18s', size: 19, rotate: 130, blur: 1 },
+      ];
+
+      const GOLD_MOTES = [
+        { left: '12%', top: '28%', delay: '0s', duration: '6.5s', size: 5 },
+        { left: '28%', top: '65%', delay: '1.8s', duration: '7.5s', size: 4 },
+        { left: '44%', top: '22%', delay: '3.2s', duration: '6s', size: 6 },
+        { left: '61%', top: '74%', delay: '0.9s', duration: '8s', size: 4 },
+        { left: '76%', top: '35%', delay: '2.5s', duration: '7s', size: 5 },
+        { left: '89%', top: '68%', delay: '4.1s', duration: '6.8s', size: 5 },
+        { left: '20%', top: '82%', delay: '1.4s', duration: '7.2s', size: 4 },
+        { left: '70%', top: '18%', delay: '3.7s', duration: '6.4s', size: 5 },
+      ];
+
+      const FLOWER_NAMES = {
+        rose: 'Rosa Roja',
+        tulip: 'Tulipán Carmesí',
+        peony: 'Peonía Rubí',
+        sunflower: 'Girasol Dorado',
+        sakura: 'Flor de Cerezo',
+        daisy: 'Margarita Blanca',
+        hibiscus: 'Hibisco Escarlata',
+        dahlia: 'Dalia Borgoña',
+        poppy: 'Amapola Silvestre',
+        camellia: 'Camelia Rosada',
+        orchid: 'Orquídea Real',
+        lily: 'Lirio Imperial',
+      };
+
+      const ADVENT_DAYS = [
+        {
+          day: 1,
+          type: 'mensaje',
+          emoji: '💌',
+          title: 'Comienza la magia',
+          flower: 'rose',
+          description:
+            'Hoy empieza nuestra cuenta regresiva de 24 días. Cada puerta de este jardín guarda un pedacito de lo mucho que te amo, una cita pendiente o un mimo pensado solo para verte sonreír. Abre una cada día con calma, mi amor.',
+        },
+        {
+          day: 2,
+          type: 'vale',
+          emoji: '🎬',
+          title: 'Salida al cine',
+          flower: 'tulip',
+          description:
+            'Vale por una tarde o noche de cine juntos. Tú eliges la película, las cabritas y todo lo que quieras picar mientras disfrutamos de la función abrazados.',
+        },
+        {
+          day: 3,
+          type: 'vale',
+          emoji: '☕',
+          title: 'Chocolate caliente',
+          flower: 'peony',
+          description:
+            'Vale por un chocolate caliente bien cremoso y dulce, preparado con cariño o en tu cafetería favorita, acompañado de buena conversación.',
+        },
+        {
+          day: 4,
+          type: 'mensaje',
+          emoji: '💬',
+          title: 'Algo que amo de ti',
+          flower: 'sunflower',
+          description:
+            'Amo la luz que tienes en tu sonrisa, la ternura con la que cuidas cada detalle y cómo logras que cualquier día normal se sienta especial con solo estar a mi lado.',
+        },
+        {
+          day: 5,
+          type: 'vale',
+          emoji: '🧺',
+          title: 'Picnic',
+          flower: 'sakura',
+          description:
+            'Vale por una tarde de picnic al aire libre con mantita, cosas ricas para compartir, flores y tiempo sin mirar el reloj.',
+        },
+        {
+          day: 6,
+          type: 'vale',
+          emoji: '🍣',
+          title: 'Noche de sushi y películas en casa',
+          flower: 'daisy',
+          description:
+            'Vale por una noche acogedora en casa pidiendo tus rolls favoritos de sushi, tapaditos y haciendo maratón de películas.',
+        },
+        {
+          day: 7,
+          type: 'vale',
+          emoji: '💆',
+          title: 'Masaje de 30 minutos',
+          flower: 'hibiscus',
+          description:
+            'Vale por 30 minutos completos de masaje relajante en espalda, cuello y hombros para quitarte todo el cansancio y consentirte como mereces.',
+        },
+        {
+          day: 8,
+          type: 'vale',
+          emoji: '🧴',
+          title: 'Noche de skincare',
+          flower: 'dahlia',
+          description:
+            'Vale por una noche de skincare juntos: mascarillas, cremitas, música suave y mucho regaloneo para relajarnos y cuidarnos.',
+        },
+        {
+          day: 9,
+          type: 'vale',
+          emoji: '🍦',
+          title: 'Helado',
+          flower: 'poppy',
+          description:
+            'Vale por ir por tu helado favorito con todos los toppings que quieras, en cono o vasito, cuando más se te antoje.',
+        },
+        {
+          day: 10,
+          type: 'vale',
+          emoji: '🏖️',
+          title: 'Día de playa',
+          flower: 'camellia',
+          description:
+            'Vale por una escapada a la playa para escuchar el mar, caminar por la orilla, tomar el sol y ver el atardecer juntos.',
+        },
+        {
+          day: 11,
+          type: 'vale',
+          emoji: '🎮',
+          title: 'Tarde en Dreamland Playground',
+          flower: 'orchid',
+          description:
+            'Vale por una tarde llena de juegos, risas, premios y competencia sana en Dreamland Playground.',
+        },
+        {
+          day: 12,
+          type: 'vale',
+          emoji: '🥞',
+          title: 'Desayuno en la cama',
+          flower: 'lily',
+          description:
+            'Vale por despertar sin apuro con un desayuno delicioso llevado directo a la cama, hecho especialmente a tu gusto.',
+        },
+        {
+          day: 13,
+          type: 'mensaje',
+          emoji: '📝',
+          title: 'Tres razones por las que te quiero',
+          flower: 'rose',
+          description:
+            '1. Por tu corazón noble y tu forma tan auténtica de amar.\n2. Porque eres mi mejor compañía en las aventuras y en la calma.\n3. Porque cada día contigo me confirma que elegí a la mujer de mi vida.',
+        },
+        {
+          day: 14,
+          type: 'vale',
+          emoji: '🍽️',
+          title: 'Cena especial en el restaurante que elija',
+          flower: 'peony',
+          description:
+            'Vale por una cena romántica en el restaurante que tú elijas. Nos arreglamos lindo y celebramos lo nuestro.',
+        },
+        {
+          day: 15,
+          type: 'vale',
+          emoji: '🧖',
+          title: 'Día de spa',
+          flower: 'sakura',
+          description:
+            'Vale por una jornada completa de descanso, relajación y mimos estilo spa para desconectarnos de todo.',
+        },
+        {
+          day: 16,
+          type: 'vale',
+          emoji: '🚶',
+          title: 'Paseo con fotos',
+          flower: 'sunflower',
+          description:
+            'Vale por salir a pasear por un lugar bonito y hacer nuestra propia sesión de fotos para guardar nuevos recuerdos juntos.',
+        },
+        {
+          day: 17,
+          type: 'vale',
+          emoji: '👩‍🍳',
+          title: 'Cocinar juntos',
+          flower: 'tulip',
+          description:
+            'Vale por elegir una receta rica, comprar los ingredientes y cocinar juntos entre risas, música y degustación.',
+        },
+        {
+          day: 18,
+          type: 'vale',
+          emoji: '🎨',
+          title: 'Noche de pintura juntos',
+          flower: 'camellia',
+          description:
+            'Vale por una noche creativa pintando juntos, mezclando colores, tomando algo rico y creando un cuadro nuestro de recuerdo.',
+        },
+        {
+          day: 19,
+          type: 'vale',
+          emoji: '🧁',
+          title: 'Un antojo a elección',
+          flower: 'daisy',
+          description:
+            'Vale por cumplir cualquier antojo dulce o salado que tengas en el momento, sin excusas y a la hora que digas.',
+        },
+        {
+          day: 20,
+          type: 'mensaje',
+          emoji: '🌟',
+          title: 'Un deseo para el próximo año',
+          flower: 'orchid',
+          description:
+            'Mi mayor deseo es seguir construyendo nuestros sueños paso a paso, llenando nuestra historia de viajes, risas, flores y abrazos que duren toda la vida.',
+        },
+        {
+          day: 21,
+          type: 'vale',
+          emoji: '☕',
+          title: 'Salida a un café o pastelería',
+          flower: 'hibiscus',
+          description:
+            'Vale por una cita dulce en una cafetería o pastelería linda para probar pastelitos y conversar por horas.',
+        },
+        {
+          day: 22,
+          type: 'vale',
+          emoji: '👑',
+          title: '"Tú mandas" por un día',
+          flower: 'dahlia',
+          description:
+            'Vale por un día completo donde tú eres la reina absoluta: tú decides qué comemos, qué vemos, adónde vamos y qué hacemos.',
+        },
+        {
+          day: 23,
+          type: 'vale',
+          emoji: '🍷',
+          title: 'Noche de baile',
+          flower: 'poppy',
+          description:
+            'Vale por ir por una noche a poncear como nos gusta, sin prisas, bailando pegaditos y disfrutando cada momento juntos.',
+        },
+        {
+          day: 24,
+          type: 'vale',
+          emoji: '🎄',
+          title: 'Gran final: escapada sorpresa',
+          flower: 'lily',
+          description:
+            '¡Llegamos al día 24! Prepara tu bolso porque este vale incluye una escapada sorpresa pensada solo para nosotros dos. ¿Lista para la aventura?',
+        },
+      ];
+
+      const petalsLayer = document.getElementById('petals-layer');
+      const petalsHTML = PETALS.map(
+        (petal) => `
+        <div
+          class="animate-petal absolute -top-8"
+          style="left: ${petal.left}; animation-delay: ${petal.delay}; animation-duration: ${petal.duration}; ${
+            petal.blur ? `filter: blur(${petal.blur}px);` : ''
+          }"
+        >
+          <svg
+            width="${petal.size}"
+            height="${petal.size}"
+            viewBox="0 0 24 24"
+            style="transform: rotate(${petal.rotate}deg);"
+          >
+            <path
+              d="M12 2C16 7 20 12 12 22C4 12 8 7 12 2Z"
+              fill="${petal.blur ? '#fda4af' : '#fb7185'}"
+              fill-opacity="${petal.blur ? '0.45' : '0.7'}"
+            />
+          </svg>
+        </div>
+      `
+      ).join('');
+
+      const motesHTML = GOLD_MOTES.map(
+        (mote) => `
+        <span
+          class="animate-mote absolute rounded-full bg-amber-300"
+          style="left: ${mote.left}; top: ${mote.top}; width: ${mote.size}px; height: ${mote.size}px; animation-delay: ${mote.delay}; animation-duration: ${mote.duration}; box-shadow: 0 0 10px 2px rgba(251, 191, 36, 0.65);"
+        ></span>
+      `
+      ).join('');
+
+      petalsLayer.innerHTML = petalsHTML + motesHTML;
+
+      function triggerFloralBurst(originX, originY, count = 22) {
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+        const container = document.createElement('div');
+        container.className = 'fixed inset-0 pointer-events-none z-[60] overflow-hidden';
+        document.body.appendChild(container);
+
+        const colors = ['#fb7185', '#f43f5e', '#e11d48', '#fcd34d', '#fbbf24', '#fda4af'];
+
+        for (let i = 0; i < count; i++) {
+          const particle = document.createElement('div');
+          const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+          const velocity = 65 + Math.random() * 125;
+          const dx = Math.cos(angle) * velocity;
+          const dy = Math.sin(angle) * velocity - 35;
+          const rot = (Math.random() - 0.5) * 520;
+          const isSpark = i % 3 === 0;
+          const color = colors[i % colors.length];
+          const size = isSpark ? 7 + Math.random() * 5 : 11 + Math.random() * 6;
+
+          particle.style.position = 'fixed';
+          particle.style.left = `${originX}px`;
+          particle.style.top = `${originY}px`;
+          particle.style.width = `${size}px`;
+          particle.style.height = `${size}px`;
+          particle.style.willChange = 'transform, opacity';
+
+          if (isSpark) {
+            particle.style.borderRadius = '9999px';
+            particle.style.backgroundColor = '#fde047';
+            particle.style.boxShadow = '0 0 8px #fbbf24';
+          } else {
+            particle.innerHTML = `<svg viewBox="0 0 24 24" width="${size}" height="${size}"><path d="M12 2C16 7 20 12 12 22C4 12 8 7 12 2Z" fill="${color}"/></svg>`;
+          }
+
+          container.appendChild(particle);
+
+          particle.animate(
+            [
+              { transform: 'translate3d(-50%, -50%, 0) scale(0.3) rotate(0deg)', opacity: 1 },
+              {
+                transform: `translate3d(calc(-50% + ${dx * 0.75}px), calc(-50% + ${dy * 0.75}px), 0) scale(1.1) rotate(${rot * 0.6}deg)`,
+                opacity: 1,
+                offset: 0.55,
+              },
+              {
+                transform: `translate3d(calc(-50% + ${dx}px), calc(-50% + ${dy + 48}px), 0) scale(0.4) rotate(${rot}deg)`,
+                opacity: 0,
+              },
+            ],
+            {
+              duration: 750 + Math.random() * 350,
+              easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+              fill: 'forwards',
+            }
+          );
+        }
+
+        setTimeout(() => container.remove(), 1200);
+      }
+
+      function getFlowerSVG(species, cls = 'w-11 h-11') {
+        const angles12 = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+        const angles10 = [0, 36, 72, 108, 144, 180, 216, 252, 288, 324];
+        const angles8 = [0, 45, 90, 135, 180, 225, 270, 315];
+        const angles8Off = [22, 67, 112, 157, 202, 247, 292, 337];
+        const angles6 = [0, 60, 120, 180, 240, 300];
+        const angles6Off = [30, 90, 150, 210, 270, 330];
+        const angles5 = [0, 72, 144, 216, 288];
+
+        if (species === 'sunflower') {
+          return `<svg viewBox="0 0 64 64" class="${cls}" fill="none">
+            ${angles12.map((d) => `<ellipse cx="32" cy="12" rx="5" ry="11" fill="#fbbf24" stroke="#d97706" stroke-width="1" transform="rotate(${d} 32 32)"/>`).join('')}
+            <circle cx="32" cy="32" r="11" fill="#78350f"/>
+            <circle cx="32" cy="32" r="7" fill="#451a03"/>
+            <circle cx="29" cy="29" r="1.5" fill="#fbbf24"/>
+            <circle cx="35" cy="30" r="1.5" fill="#fbbf24"/>
+            <circle cx="32" cy="35" r="1.5" fill="#fbbf24"/>
+          </svg>`;
+        }
+        if (species === 'tulip') {
+          return `<svg viewBox="0 0 64 64" class="${cls}" fill="none">
+            <path d="M32 36V58" stroke="#15803d" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M32 48C22 46 18 39 20 33C26 35 30 41 32 48Z" fill="#22c55e"/>
+            <path d="M32 45C42 43 46 36 44 30C38 32 34 38 32 45Z" fill="#16a34a"/>
+            <path d="M19 22C19 13 25 8 32 14C39 8 45 13 45 22C45 31 39 37 32 37C25 37 19 31 19 22Z" fill="#dc2626"/>
+            <path d="M25 21C25 12 32 7 32 7C32 7 39 12 39 21C39 30 35 36 32 36C29 36 25 30 25 21Z" fill="#f43f5e"/>
+          </svg>`;
+        }
+        if (species === 'sakura') {
+          return `<svg viewBox="0 0 64 64" class="${cls}" fill="none">
+            ${angles5.map((d) => `<path d="M32 32C24 22 25 10 32 12C35 13 32 16 32 16C32 16 29 13 32 12C39 10 40 22 32 32Z" fill="#fda4af" stroke="#f43f5e" stroke-width="1.2" transform="rotate(${d} 32 32)"/>`).join('')}
+            <circle cx="32" cy="32" r="5" fill="#be123c"/>
+            <circle cx="32" cy="32" r="2.2" fill="#fde047"/>
+          </svg>`;
+        }
+        if (species === 'daisy') {
+          return `<svg viewBox="0 0 64 64" class="${cls}" fill="none">
+            ${angles10.map((d) => `<ellipse cx="32" cy="13" rx="4.8" ry="11" fill="#fff1f2" stroke="#fecdd3" stroke-width="1.2" transform="rotate(${d} 32 32)"/>`).join('')}
+            <circle cx="32" cy="32" r="8" fill="#f59e0b"/>
+            <circle cx="32" cy="32" r="4.5" fill="#fbbf24"/>
+          </svg>`;
+        }
+        if (species === 'peony' || species === 'camellia') {
+          return `<svg viewBox="0 0 64 64" class="${cls}" fill="none">
+            ${angles8.map((d) => `<circle cx="32" cy="17" r="10" fill="#e11d48" opacity="0.88" transform="rotate(${d} 32 32)"/>`).join('')}
+            ${angles8Off.map((d) => `<circle cx="32" cy="21" r="7.5" fill="#fb7185" transform="rotate(${d} 32 32)"/>`).join('')}
+            <circle cx="32" cy="32" r="6" fill="#fde047"/>
+          </svg>`;
+        }
+        if (species === 'hibiscus' || species === 'orchid') {
+          return `<svg viewBox="0 0 64 64" class="${cls}" fill="none">
+            ${angles5.map((d) => `<ellipse cx="32" cy="16" rx="9" ry="13" fill="#be123c" stroke="#fda4af" stroke-width="1" transform="rotate(${d} 32 32)"/>`).join('')}
+            <circle cx="32" cy="32" r="6" fill="#881337"/>
+            <path d="M32 32L43 21" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="44" cy="20" r="2.8" fill="#fbbf24"/>
+          </svg>`;
+        }
+        return `<svg viewBox="0 0 64 64" class="${cls}" fill="none">
+          ${angles6.map((d) => `<ellipse cx="32" cy="18" rx="9" ry="12" fill="#be123c" transform="rotate(${d} 32 32)"/>`).join('')}
+          ${angles6Off.map((d) => `<ellipse cx="32" cy="22" rx="7" ry="9" fill="#e11d48" transform="rotate(${d} 32 32)"/>`).join('')}
+          <circle cx="32" cy="32" r="9" fill="#fb7185"/>
+          <path d="M27 32C27 29 30 27 33 28C36 29 37 33 34 35C31 37 28 35 29 32" stroke="#881337" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`;
+      }
+
+      document.querySelectorAll('.bouquet-slot').forEach((slot) => {
+        slot.innerHTML = `
+          <div class="relative inline-flex items-center justify-center my-2 select-none bouquet-float">
+            <div class="absolute inset-0 bg-rose-500/25 blur-2xl rounded-full"></div>
+            <div class="relative flex items-end -space-x-3">
+              <div class="-rotate-12 drop-shadow">${getFlowerSVG('tulip', 'w-11 h-11')}</div>
+              <div class="-translate-y-1 drop-shadow">${getFlowerSVG('sunflower', 'w-12 h-12')}</div>
+              <div class="-translate-y-2 z-10 drop-shadow-md">${getFlowerSVG('rose', 'w-14 h-14')}</div>
+              <div class="-translate-y-1 drop-shadow">${getFlowerSVG('peony', 'w-12 h-12')}</div>
+              <div class="rotate-12 drop-shadow">${getFlowerSVG('sakura', 'w-11 h-11')}</div>
+            </div>
+          </div>
+        `;
+      });
+
+      document.querySelectorAll('.hint-card').forEach((card) => {
+        const flower = card.getAttribute('data-hint-flower') || 'rose';
+        const slot = card.querySelector('.hint-flower');
+        if (slot) slot.innerHTML = getFlowerSVG(flower, 'w-11 h-11');
+        card.addEventListener('click', () => {
+          card.classList.toggle('is-open');
+          const badge = card.querySelector('.hint-badge');
+          if (badge) {
+            badge.textContent = card.classList.contains('is-open') ? 'Ocultar' : 'Ver pista';
+          }
+        });
+      });
+
+      let openedDays = [];
+      let redeemedDays = [];
+      try {
+        openedDays = JSON.parse(localStorage.getItem(STORAGE_KEYS.OPENED) || '[]');
+        redeemedDays = JSON.parse(localStorage.getItem(STORAGE_KEYS.REDEEMED) || '[]');
+      } catch (err) {}
+
+      const now = new Date();
+      const maxUnlockedDay =
+        now.getMonth() === 11 ? Math.min(24, Math.max(1, now.getDate())) : 0;
+
+      const authScreen = document.getElementById('auth-screen');
+      const calendarApp = document.getElementById('calendar-app');
+      const authCard = document.getElementById('auth-card');
+      const unlockForm = document.getElementById('unlock-form');
+      const passwordInput = document.getElementById('password-input');
+      const togglePasswordBtn = document.getElementById('toggle-password-btn');
+      const eyeIcon = document.getElementById('eye-icon');
+      const authError = document.getElementById('auth-error');
+      const adventGrid = document.getElementById('advent-grid');
+      const lockedToast = document.getElementById('locked-toast');
+      const lockedToastText = document.getElementById('locked-toast-text');
+      const dayPageView = document.getElementById('day-page-view');
+      const dayPageBox = document.getElementById('day-page-box');
+      const pageFlowerSlot = document.getElementById('page-flower-slot');
+      const pageDayNumber = document.getElementById('page-day-number');
+      const backToGridBtn = document.getElementById('back-to-grid-btn');
+      const pageRedeemBtn = document.getElementById('page-redeem-btn');
+      const notifyStatusBadge = document.getElementById('notify-status-badge');
+
+      let activePageDay = null;
+      let toastTimer = null;
+
+      async function notifyByEmail(title, message) {
+        try {
+          const apiRes = await fetch('/api/canjear', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title, message }),
+          });
+          return apiRes.ok;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.OPENED, JSON.stringify(openedDays));
+          localStorage.setItem(STORAGE_KEYS.REDEEMED, JSON.stringify(redeemedDays));
+        } catch (err) {}
+      }
+
+      function updateStats() {
+        document.getElementById('stat-available').textContent = `${maxUnlockedDay} / 24`;
+        document.getElementById('stat-opened').textContent = String(openedDays.length);
+        document.getElementById('stat-redeemed').textContent = String(redeemedDays.length);
+      }
+
+      function renderGrid(animateEntrance = false) {
+        updateStats();
+        adventGrid.innerHTML = ADVENT_DAYS.map((item, idx) => {
+          const isUnlocked = item.day <= maxUnlockedDay;
+          const isOpened = openedDays.includes(item.day);
+          const isRedeemed = redeemedDays.includes(item.day);
+
+          const cardStyle = isUnlocked
+            ? isOpened
+              ? 'is-unlocked bg-[#fffaf5] text-[#4a0e1c] border-amber-300/80 shadow-lg shadow-black/25'
+              : 'is-unlocked bg-gradient-to-br from-[#be123c] via-[#9f1239] to-[#7f1d1d] text-[#fff8f6] border-rose-300/40 shadow-lg shadow-black/30 hover:border-amber-300/80'
+            : 'bg-[#4c0519]/75 text-rose-200/70 border-rose-400/20 hover:border-rose-300/40';
+
+          const numColor = isUnlocked
+            ? isOpened
+              ? 'text-[#9f1239]'
+              : 'text-amber-200'
+            : 'text-rose-200/60';
+
+          let badgeHTML = '';
+          if (isUnlocked) {
+            if (isRedeemed) {
+              badgeHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-100 text-emerald-800 border border-emerald-300">✓ Canjeado</span>`;
+            } else if (isOpened) {
+              badgeHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-100 text-rose-800 border border-rose-200">Abierto</span>`;
+            } else {
+              badgeHTML = `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-300/20 text-amber-200 border border-amber-300/40">✨ Hoy</span>`;
+            }
+          } else {
+            badgeHTML = `<span class="w-7 h-7 rounded-full bg-[#881337] border border-rose-400/30 flex items-center justify-center wax-seal-pulse">
+              <svg class="w-3.5 h-3.5 text-rose-200/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+              </svg>
+            </span>`;
+          }
+
+          const centerHTML = isUnlocked
+            ? `<div class="relative flex items-center justify-center">
+                <div class="transition-transform duration-300 group-hover:scale-110">
+                  ${getFlowerSVG(item.flower, 'w-11 h-11 sm:w-12 sm:h-12')}
+                </div>
+                <span class="absolute -bottom-1 -right-2 text-base drop-shadow">${item.emoji}</span>
+              </div>`
+            : `<div class="w-11 h-11 rounded-full bg-gradient-to-br from-[#9f1239] to-[#4c0519] border border-rose-400/25 flex items-center justify-center shadow-md wax-seal-pulse">
+                <svg class="w-4 h-4 text-rose-300/75 fill-current" viewBox="0 0 24 24">
+                  <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+              </div>`;
+
+          const footerHTML = isUnlocked
+            ? `<p class="text-xs sm:text-[13px] font-semibold leading-snug line-clamp-2 ${isOpened ? 'text-[#5c1224]' : 'text-rose-50'}">${item.title}</p>`
+            : `<p class="text-[11px] text-rose-200/60 font-medium text-center">${item.day} de diciembre</p>`;
+
+          const bloomClass = animateEntrance ? 'card-bloom' : '';
+          const bloomDelay = animateEntrance ? `animation-delay: ${idx * 35}ms;` : '';
+
+          return `
+            <button
+              type="button"
+              data-day="${item.day}"
+              style="${bloomDelay}"
+              class="day-card group relative overflow-hidden flex flex-col justify-between p-3.5 sm:p-4 rounded-2xl text-left border select-none min-h-[138px] sm:min-h-[154px] cursor-pointer ${bloomClass} ${cardStyle}"
+            >
+              <div class="flex items-center justify-between w-full">
+                <span class="card-num font-serif text-xl sm:text-2xl font-bold leading-none ${numColor}">
+                  ${String(item.day).padStart(2, '0')}
+                </span>
+                ${badgeHTML}
+              </div>
+              <div class="card-flower my-2 flex items-center justify-center">${centerHTML}</div>
+              <div class="w-full">${footerHTML}</div>
+            </button>
+          `;
+        }).join('');
+      }
+
+      function updatePageRedeemButton(dayNumber) {
+        const isRedeemed = redeemedDays.includes(dayNumber);
+        pageRedeemBtn.className = `mt-6 w-full py-3.5 px-5 rounded-xl font-semibold text-sm sm:text-base transition flex items-center justify-center gap-2 shadow-md cursor-pointer ${
+          isRedeemed
+            ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+            : 'bg-gradient-to-r from-[#be123c] to-[#881337] hover:brightness-110 text-white'
+        }`;
+        pageRedeemBtn.innerHTML = isRedeemed
+          ? '✓ ¡Vale canjeado! (Tocar para desmarcar)'
+          : '🎟️ Canjear este vale ahora';
+      }
+
+      function populateDayPage(item) {
+        activePageDay = item.day;
+        document.getElementById('page-route-pill').textContent = `Día ${item.day} / 24`;
+        pageDayNumber.textContent = `#${String(item.day).padStart(2, '0')}`;
+        document.getElementById('page-badge').textContent = `${item.day} de Diciembre • ${
+          item.type === 'vale' ? 'Vale Especial' : 'Carta para ti'
+        }`;
+
+        pageFlowerSlot.innerHTML = getFlowerSVG(item.flower, 'w-24 h-24 drop-shadow');
+        document.getElementById('page-emoji').textContent = item.emoji;
+        document.getElementById('page-species').textContent = `Flor del día: ${
+          FLOWER_NAMES[item.flower] || 'Rosa Roja'
+        }`;
+        document.getElementById('page-title').textContent = item.title;
+
+        const descEl = document.getElementById('page-desc');
+        descEl.textContent = item.description;
+        descEl.className =
+          item.type === 'vale'
+            ? 'mt-5 w-full rounded-2xl p-5 sm:p-6 text-sm sm:text-base leading-relaxed whitespace-pre-line bg-gradient-to-br from-rose-50 to-amber-50/70 border-2 border-dashed border-rose-300 text-[#5c1224]'
+            : 'mt-5 w-full rounded-2xl p-5 sm:p-6 text-sm sm:text-base leading-relaxed whitespace-pre-line bg-white border border-rose-100 text-[#5c1224] shadow-inner';
+
+        notifyStatusBadge.classList.add('hidden');
+
+        if (item.type === 'vale') {
+          pageRedeemBtn.classList.remove('hidden');
+          updatePageRedeemButton(item.day);
+        } else {
+          pageRedeemBtn.classList.add('hidden');
+        }
+      }
+
+      function clearTransitionNames() {
+        document.querySelectorAll('[data-vt]').forEach((el) => {
+          el.style.viewTransitionName = '';
+          el.removeAttribute('data-vt');
+        });
+      }
+
+      function assignCardVT(card) {
+        if (!card) return;
+        card.style.viewTransitionName = 'day-surface';
+        card.setAttribute('data-vt', '1');
+        const flower = card.querySelector('.card-flower');
+        const num = card.querySelector('.card-num');
+        if (flower) {
+          flower.style.viewTransitionName = 'day-flower';
+          flower.setAttribute('data-vt', '1');
+        }
+        if (num) {
+          num.style.viewTransitionName = 'day-number';
+          num.setAttribute('data-vt', '1');
+        }
+      }
+
+      function assignPageVT() {
+        dayPageBox.style.viewTransitionName = 'day-surface';
+        dayPageBox.setAttribute('data-vt', '1');
+        pageFlowerSlot.style.viewTransitionName = 'day-flower';
+        pageFlowerSlot.setAttribute('data-vt', '1');
+        pageDayNumber.style.viewTransitionName = 'day-number';
+        pageDayNumber.setAttribute('data-vt', '1');
+      }
+
+      function navigateToDay(item, sourceCard, pushHistory = true) {
+        const isFirstOpen = !openedDays.includes(item.day);
+        if (isFirstOpen) {
+          openedDays.push(item.day);
+          saveState();
+          notifyByEmail(
+            `Día ${item.day} abierto`,
+            `El amor de tu vida acaba de abrir la flor del día ${item.day}: "${item.title}" ${item.emoji}`
+          );
+        }
+
+        const applyDOMSwitch = () => {
+          clearTransitionNames();
+          calendarApp.classList.add('hidden');
+          dayPageView.classList.remove('hidden');
+          dayPageView.classList.add('flex');
+          populateDayPage(item);
+          assignPageVT();
+          window.scrollTo({ top: 0, behavior: 'instant' });
+        };
+
+        if (pushHistory) {
+          try {
+            history.pushState({ day: item.day }, '', `#dia-${item.day}`);
+          } catch (err) {}
+        }
+
+        if (document.startViewTransition && sourceCard) {
+          clearTransitionNames();
+          assignCardVT(sourceCard);
+          const transition = document.startViewTransition(applyDOMSwitch);
+          transition.finished.finally(() => {
+            clearTransitionNames();
+            pageFlowerSlot.classList.add('flower-pop');
+          });
+        } else {
+          applyDOMSwitch();
+          pageFlowerSlot.classList.add('flower-pop');
+        }
+      }
+
+      function navigateBackToGrid(pushHistory = true) {
+        if (dayPageView.classList.contains('hidden')) return;
+        const returningDay = activePageDay;
+
+        if (pushHistory) {
+          try {
+            history.pushState({}, '', '#');
+          } catch (err) {}
+        }
+
+        const applyDOMReturn = () => {
+          clearTransitionNames();
+          dayPageView.classList.add('hidden');
+          dayPageView.classList.remove('flex');
+          calendarApp.classList.remove('hidden');
+          renderGrid(false);
+          const targetCard = adventGrid.querySelector(`.day-card[data-day="${returningDay}"]`);
+          assignCardVT(targetCard);
+          activePageDay = null;
+        };
+
+        if (document.startViewTransition) {
+          clearTransitionNames();
+          assignPageVT();
+          const transition = document.startViewTransition(applyDOMReturn);
+          transition.finished.finally(clearTransitionNames);
+        } else {
+          applyDOMReturn();
+          clearTransitionNames();
+        }
+      }
+
+      adventGrid.addEventListener('click', (e) => {
+        const card = e.target.closest('.day-card');
+        if (!card) return;
+        const dayNum = Number(card.getAttribute('data-day'));
+        const item = ADVENT_DAYS.find((d) => d.day === dayNum);
+        if (!item) return;
+
+        if (item.day > maxUnlockedDay) {
+          card.classList.remove('animate-shake');
+          void card.offsetWidth;
+          card.classList.add('animate-shake');
+
+          lockedToastText.textContent = `Esta flor abrirá el ${item.day} de diciembre ✨`;
+          lockedToast.classList.remove('hidden');
+          lockedToast.classList.add('flex');
+
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => {
+            lockedToast.classList.add('hidden');
+            lockedToast.classList.remove('flex');
+          }, 2800);
+          return;
+        }
+
+        const rect = card.getBoundingClientRect();
+        triggerFloralBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 22);
+        navigateToDay(item, card, true);
+      });
+
+      adventGrid.addEventListener('pointermove', (e) => {
+        if (e.pointerType !== 'mouse') return;
+        const card = e.target.closest('.day-card.is-unlocked');
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const rx = ((y / rect.height) - 0.5) * -10;
+        const ry = ((x / rect.width) - 0.5) * 10;
+        card.style.setProperty('--mx', `${x}px`);
+        card.style.setProperty('--my', `${y}px`);
+        card.style.setProperty('--rx', `${rx.toFixed(2)}deg`);
+        card.style.setProperty('--ry', `${ry.toFixed(2)}deg`);
+      });
+
+      adventGrid.addEventListener('pointerout', (e) => {
+        const card = e.target.closest('.day-card.is-unlocked');
+        if (!card || card.contains(e.relatedTarget)) return;
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+      });
+
+      pageRedeemBtn.addEventListener('click', async (e) => {
+        if (!activePageDay) return;
+        const item = ADVENT_DAYS.find((d) => d.day === activePageDay);
+        if (redeemedDays.includes(activePageDay)) {
+          redeemedDays = redeemedDays.filter((d) => d !== activePageDay);
+          notifyStatusBadge.classList.add('hidden');
+        } else {
+          redeemedDays.push(activePageDay);
+          const rect = e.currentTarget.getBoundingClientRect();
+          triggerFloralBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 28);
+
+          if (item) {
+            const sent = await notifyByEmail(
+              `¡El amor de tu vida ha canjeado un vale! (Día ${item.day})`,
+              `El amor de tu vida ha canjeado: "${item.title}" ${item.emoji}`
+            );
+            notifyStatusBadge.textContent = sent
+              ? '✓ ¡Vale canjeado con éxito! ❤️'
+              : '✓ ¡Vale guardado! ❤️';
+            notifyStatusBadge.classList.remove('hidden');
+          }
+        }
+        saveState();
+        updatePageRedeemButton(activePageDay);
+      });
+
+      backToGridBtn.addEventListener('click', () => navigateBackToGrid(true));
+      window.addEventListener('popstate', () => {
+        if (!dayPageView.classList.contains('hidden')) {
+          navigateBackToGrid(false);
+        }
+      });
+
+      passwordInput.addEventListener('input', (e) => {
+        const digits = e.target.value.replace(/\D/g, '').slice(0, 8);
+        let formatted = digits;
+        if (digits.length > 4) {
+          formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+        } else if (digits.length > 2) {
+          formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+        }
+        e.target.value = formatted;
+        authError.classList.add('hidden');
+      });
+
+      togglePasswordBtn.addEventListener('click', () => {
+        const isHidden = passwordInput.type === 'password';
+        passwordInput.type = isHidden ? 'text' : 'password';
+        eyeIcon.innerHTML = isHidden
+          ? `<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/>`
+          : `<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>`;
+      });
+
+      function showCalendar(animateEntrance) {
+        authScreen.classList.add('hidden');
+        calendarApp.classList.remove('hidden');
+        renderGrid(animateEntrance);
+      }
+
+      unlockForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (passwordInput.value.trim() === SECRET_PASSWORD) {
+          try {
+            localStorage.setItem(STORAGE_KEYS.AUTH, 'true');
+          } catch (err) {}
+          triggerFloralBurst(window.innerWidth / 2, window.innerHeight / 2, 34);
+          showCalendar(true);
+        } else {
+          authError.classList.remove('hidden');
+          authCard.classList.remove('animate-shake');
+          void authCard.offsetWidth;
+          authCard.classList.add('animate-shake');
+        }
+      });
+
+      document.getElementById('lock-again-btn').addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_KEYS.AUTH);
+        } catch (err) {}
+        passwordInput.value = '';
+        calendarApp.classList.add('hidden');
+        authScreen.classList.remove('hidden');
+      });
+
+      const hintsSection = document.getElementById('hints-section');
+      if (hintsSection && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12 }
+        );
+        observer.observe(hintsSection);
+      } else if (hintsSection) {
+        hintsSection.classList.add('is-visible');
+      }
+
+      try {
+        if (localStorage.getItem(STORAGE_KEYS.AUTH) === 'true') {
+          showCalendar(true);
+        }
+      } catch (err) {}
+    </script>
+  </body>
+</html>

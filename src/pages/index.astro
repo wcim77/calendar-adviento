@@ -1192,9 +1192,12 @@ import '../styles/global.css';
                 </svg>
               </div>`;
 
+          // El título se revela solo cuando el día ya se abrió.
           const footerHTML = isUnlocked
-            ? `<p class="text-xs sm:text-[13px] font-semibold leading-snug line-clamp-2 ${isOpened ? 'text-[#5c1224]' : 'text-rose-50'}">${item.title}</p>`
-            : `<p class="text-[11px] text-rose-200/60 font-medium text-center">${item.day} de diciembre</p>`;
+            ? isOpened
+              ? `<p class="text-xs sm:text-[13px] font-semibold leading-snug line-clamp-2 text-[#5c1224]">${item.title}</p>`
+              : `<p class="text-xs sm:text-[13px] font-semibold leading-snug text-rose-100/90 italic">Toca para abrir 💌</p>`
+            :`<p class="text-[11px] text-rose-200/60 font-medium text-center">${item.day} de diciembre</p>`;
 
           const bloomClass = animateEntrance ? 'card-bloom' : '';
           const bloomDelay = animateEntrance ? `animation-delay: ${idx * 35}ms;` : '';

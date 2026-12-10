@@ -1184,7 +1184,7 @@ import '../styles/global.css';
                 <div class="transition-transform duration-300 group-hover:scale-110">
                   ${getFlowerSVG(item.flower, 'w-11 h-11 sm:w-12 sm:h-12')}
                 </div>
-                <span class="absolute -bottom-1 -right-2 text-base drop-shadow">${item.emoji}</span>
+                ${isOpened ? `<span class="absolute -bottom-1 -right-2 text-base drop-shadow">${item.emoji}</span>` : ''}
               </div>`
             : `<div class="w-11 h-11 rounded-full bg-gradient-to-br from-[#9f1239] to-[#4c0519] border border-rose-400/25 flex items-center justify-center shadow-md wax-seal-pulse">
                 <svg class="w-4 h-4 text-rose-300/75 fill-current" viewBox="0 0 24 24">
